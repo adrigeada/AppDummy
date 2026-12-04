@@ -1,5 +1,6 @@
 package edu.geadaadrian.appdummy.screens.listado
 
+import android.text.format.DateUtils
 import androidx.compose.animation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyRow
@@ -23,6 +24,8 @@ import kotlinx.coroutines.launch
 import edu.geadaadrian.appdummy.screens.componentes.ItemLibro
 import edu.geadaadrian.appdummy.screens.eventosEstados.LibrosEvento
 import edu.geadaadrian.appdummy.screens.eventosEstados.LibrosUiState
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
+import androidx.compose.foundation.lazy.LazyColumn
 
 // ─── screens/PantallaListado.kt ───────────────────────────────────────────────────────────────
 
@@ -39,6 +42,9 @@ fun PantallaListado(
     val busqueda by viewModel.busqueda.collectAsStateWithLifecycle()
     val autorSeleccionado by viewModel.autorSeleccionado.collectAsStateWithLifecycle()
     val autores by viewModel.autores.collectAsStateWithLifecycle()
+    val estaSincronizando by viewModel.estaSincronizando.collectAsStateWithLifecycle()
+    val hayConexion by viewModel.hayConexion.collectAsStateWithLifecycle()
+    val ultimaSincronizacion by viewModel.ultimaSincronizacion.collectAsStateWithLifecycle()
 
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
@@ -58,10 +64,6 @@ fun PantallaListado(
                         snackbarHostState.showSnackbar(evento.mensaje)
                     }
                 }
-//                is LibrosEvento.NavegarADetalle -> {
-//                /* navController.navigate(ruta tipada — ver T3 )*/
-//                //navController.navigate(Detalle(id = evento.libroId))
-//                }
             }
         }
     }
@@ -70,26 +72,51 @@ fun PantallaListado(
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         topBar = {
             TopAppBar(
-                title = { Text("AppDummy") },
-                actions = {
-                    IconButton(onClick = { }) {
-                        Icon(Icons.Default.AccountCircle, contentDescription = "Perfil")
+                title = {
+                    Column {
+                        Text("AppDummy")
+                        Text(
+                            text = textoUltimaSincronizacion(ultimaSincronizacion),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
                     }
-                    IconButton(onClick = {onNavegaAPermisos() }) {
-                        Icon(Icons.Default.PermDeviceInformation, contentDescription = "Permisos")
+                },
+
+                    actions = {
+                        IconButton(
+                            onClick = {viewModel.sincronizar()},
+                            enabled = !estaSincronizando
+                        ){
+                            Icon(Icons.Default.Refresh, contentDescription = "Sincronizar")
+                        }
+                        IconButton(onClick = { }) {
+                            Icon(Icons.Default.AccountCircle, contentDescription = "Perfil")
+                        }
+                        IconButton(onClick = {onNavegaAPermisos() }) {
+                            Icon(Icons.Default.CameraAlt, contentDescription = "Permisos")
+                        }
                     }
-                }
+
             )
         },
         snackbarHost = {SnackbarHost(snackbarHostState)},
+
         floatingActionButton = {
-            FloatingActionButton(onClick = { onNavegaNuevoLibro() }) {
-                Icon(Icons.Default.Add, contentDescription = "Actualizar")
-            }
+            if (snackbarHostState.currentSnackbarData == null)
+                AnimatedVisibility(snackbarHostState.currentSnackbarData == null) {
+                    FloatingActionButton(onClick = onNavegaNuevoLibro) {
+                        Icon(Icons.Default.Add, contentDescription = "Añadir libro")
+                    }
+                }
         }
     ) { paddingValues ->
         Column(modifier = Modifier.padding(paddingValues)) {
-            // Barra de búsqueda
+
+            // ─── Aviso de falta de conexión ─────────────────────────────────
+            AnimatedVisibility(visible = !hayConexion) { BannerSinConexion() }
+
+            // Barra de búsqueda(filtrado con Room)
             OutlinedTextField(
                 value = busqueda,
                 onValueChange = { viewModel.actualizarBusqueda(it) },
@@ -123,88 +150,85 @@ fun PantallaListado(
                 }
             }
 
-            when (val estado = uiState){
-                is LibrosUiState.Cargando ->{
-                    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                        CircularProgressIndicator()
-                    }
-                }
-                is LibrosUiState.Exito ->{
-                    val librosFiltrados = estado.libros.filter {
-                        val coincideBusqueda = busqueda.isBlank() || it.titulo.contains(busqueda, ignoreCase = true)
-                        val coincideGenero = autorSeleccionado == "Todos" || it.autor == autorSeleccionado
-                        coincideBusqueda && coincideGenero
-                    }
+            // ─── Contenido con pull-to-refresh ──────────────────────────────
+            PullToRefreshBox(
+                isRefreshing = estaSincronizando,
+                onRefresh = { viewModel.sincronizar(forzar = true) },
+                modifier = Modifier.weight(1f)
+            ) {
+                // when exhaustivo sobre la sealed class
+                when (val estado = uiState) {
+                    is LibrosUiState.Cargando ->
+                        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                            CircularProgressIndicator()
+                        }
 
-                    // Resultado del filtrado
-                    if (librosFiltrados.isEmpty()) {
-                        Box(
-                            modifier = Modifier.fillMaxSize(),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                Icon(
-                                    Icons.Default.SearchOff,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(64.dp),
-                                    tint = MaterialTheme.colorScheme.onSurfaceVariant
+                    is LibrosUiState.Error ->
+                        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                            Text(estado.mensaje)
+                        }
+
+                    is LibrosUiState.Exito -> {
+                        // IMPORTANTE: el contenido de PullToRefreshBox debe ser
+                        // desplazable para que el gesto se detecte. Por eso el
+                        // estado vacío también va dentro del LazyColumn.
+
+                        // Filtrado de libros según la búsqueda y el autor seleccionado en UI,
+                        // aunque la búsqueda ya se resuelve en SQL, el filtrado por autor
+                        // se hace aquí en la UI. Esto permite que el filtrado por autor sea
+                        // reactivo y no requiera una nueva consulta a la base de datos.
+                        val librosFiltrados = estado.libros.filter {
+                            val coincideBusqueda =
+                                busqueda.isBlank() || it.titulo.contains(
+                                    busqueda,
+                                    ignoreCase = true
                                 )
-                                Spacer(modifier = Modifier.height(16.dp))
-                                Text(
-                                    "Sin resultados para \"$busqueda\"",
-                                    style = MaterialTheme.typography.bodyLarge
-                                )
+                            val coincideAutor =
+                                autorSeleccionado == "Todos" || it.autor == autorSeleccionado
+                            coincideBusqueda && coincideAutor
+                        }
+                        if (librosFiltrados.isEmpty()) {
+                            LazyColumn(
+                                contentPadding = PaddingValues(horizontal = 8.dp),
+                            ) {
+                                item {
+                                    EstadoVacio(
+                                        busqueda = busqueda,
+                                        onAnyadir = onNavegaNuevoLibro
+                                    )
+                                }
+                            }
+                        } else {
+                            LazyVerticalGrid(
+                                contentPadding = PaddingValues(horizontal = 8.dp),
+                                columns = GridCells.Fixed(2),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                verticalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                items(librosFiltrados, key = { it.id }) { libro ->
+                                    ItemLibro(
+                                        libro = libro,
+                                        onClickItem = { onNavegaADetalle(libro.id) },
+                                        onToggleFavorito = { viewModel.toggleFavorito(libro) },
+                                        onToggleLeido = { viewModel.toggleLeido(libro) }
+                                    )
+                                }
                             }
                         }
-                    } else {
-                        LazyVerticalGrid(
-                            contentPadding = PaddingValues(horizontal = 8.dp),
-                            columns = GridCells.Fixed(2),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                            verticalArrangement = Arrangement.spacedBy(8.dp),
-                            modifier = Modifier.fillMaxSize()
-                        ) {
-                            items(librosFiltrados, key = { it.id }) { libro ->
-                                ItemLibro(
-                                    libro = libro,
-                                    modifier = Modifier.fillMaxWidth(),
-                                    onClickItem = { onNavegaADetalle(libro.id) },
-                                    onToggleLeido = { viewModel.toggleLeido(libro)},
-                                    onToggleFavorito = { viewModel.toggleFavorito(libro)}
-                                )
-                            }
-                        }
-                    }
-
-                }
-                is LibrosUiState.Error ->{
-                    Column(
-                        modifier = Modifier.fillMaxSize().padding(32.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.Center
-                    ) {
-                        Icon(
-                            Icons.Default.ErrorOutline,
-                            contentDescription = null,
-                            modifier = Modifier.size(64.dp),
-                            tint = MaterialTheme.colorScheme.error
-                        )
-                        Spacer(modifier = Modifier.height(16.dp))
-                        Text(
-                            text = estado.mensaje,
-                            color = MaterialTheme.colorScheme.error
-                        )
-                        Spacer(modifier = Modifier.height(16.dp))
-                        //Button(onClick = viewModel::cargarLibros) { Text("Reintentar") }
                     }
                 }
-
             }
-
 
         }
     }
 }
+
+// Texto legible de la última sincronización. DateUtils.getRelativeTimeSpanString
+// devuelve cadenas como "hace 3 horas", ya traducidas por el sistema al idioma
+// del dispositivo, sin necesidad de formateadores ni de la API de java.time.
+private fun textoUltimaSincronizacion(instante: Long?): String =
+    if (instante == null || instante == 0L) "Sin sincronizar"
+    else "Actualizado ${DateUtils.getRelativeTimeSpanString(instante)}"
 
 
 

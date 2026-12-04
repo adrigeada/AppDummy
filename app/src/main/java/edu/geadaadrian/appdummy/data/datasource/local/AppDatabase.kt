@@ -9,7 +9,7 @@ import edu.geadaadrian.appdummy.data.model.Libro
 
 @Database(
     entities = [Libro::class],   // lista de todas las @Entity de la app
-    version = 1,                 // versión del esquema — incrementar al hacer cambios
+    version = 2,                 // versión del esquema — incrementar al hacer cambios
     exportSchema = true          // exportar esquema a /schemas para migraciones
 )
 @TypeConverters(Converters::class)  // clase con @TypeConverter para tipos complejos

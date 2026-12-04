@@ -6,12 +6,14 @@ import edu.geadaadrian.appdummy.data.repository.LibrosRepository
 import edu.geadaadrian.appdummy.data.datasource.local.AppDatabase
 import edu.geadaadrian.appdummy.data.datasource.remote.RemoteDataSource
 import edu.geadaadrian.appdummy.data.datasource.remote.RetrofitClient
+import edu.geadaadrian.appdummy.utils.ObservadorConectividad
 import okhttp3.OkHttpClient
 import kotlin.getValue
 
 interface AppContainer {
     val librosRepository: LibrosRepository
     val okHttpClient: OkHttpClient
+    val observadorConectividad: ObservadorConectividad
 }
 
 class DefaultAppContainer(context: Context) : AppContainer {
@@ -38,5 +40,12 @@ class DefaultAppContainer(context: Context) : AppContainer {
 
     override val librosRepository: LibrosRepository by lazy {
         LibrosRepository(localDataSource, remoteDataSource)
+    }
+
+    // ─── Servicios del sistema (T6) ─────────────────────────────────────────
+    // Se usa applicationContext: el observador vive tanto como la aplicación, así
+    // que guardar el contexto de una Activity provocaría una fuga de memoria.
+    override val observadorConectividad: ObservadorConectividad by lazy {
+        ObservadorConectividad(context.applicationContext)
     }
 }
