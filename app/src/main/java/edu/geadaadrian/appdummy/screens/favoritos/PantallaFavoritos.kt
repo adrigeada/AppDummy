@@ -58,11 +58,11 @@ fun PantallaFavoritos(
                         snackbarHostState.showSnackbar(evento.mensaje)
                     }
                 }
-                is LibrosEvento.NavegarADetalle -> {
-                    /* navController.navigate(ruta tipada — ver T3 )*/
-                    //el nav controler solo lo recibe la appNavigation, no aquí, por eso se hace a través de un callback al pulsar el libro y activar onClickItem de libro
-                    //onNavegaADetalle(evento.id)???
-                }
+//                is LibrosEvento.NavegarADetalle -> {
+//                    /* navController.navigate(ruta tipada — ver T3 )*/
+//                    //el nav controler solo lo recibe la appNavigation, no aquí, por eso se hace a través de un callback al pulsar el libro y activar onClickItem de libro
+//                    //onNavegaADetalle(evento.id)???
+//                }
             }
         }
     }

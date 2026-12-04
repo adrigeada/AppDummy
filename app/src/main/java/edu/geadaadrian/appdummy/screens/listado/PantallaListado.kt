@@ -58,10 +58,10 @@ fun PantallaListado(
                         snackbarHostState.showSnackbar(evento.mensaje)
                     }
                 }
-                is LibrosEvento.NavegarADetalle -> {
-                /* navController.navigate(ruta tipada — ver T3 )*/
-                //navController.navigate(Detalle(id = evento.libroId))
-                }
+//                is LibrosEvento.NavegarADetalle -> {
+//                /* navController.navigate(ruta tipada — ver T3 )*/
+//                //navController.navigate(Detalle(id = evento.libroId))
+//                }
             }
         }
     }
