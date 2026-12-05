@@ -9,4 +9,11 @@ data class ResultadoSincronizacion(
 ) {
     val comprobados: Int get() = actualizados + sinCambios
     val haFallado: Boolean get() = error != null
+
+    fun mensaje(): String = when {
+        this.haFallado == true -> this.error ?: "No se ha podido sincronizar."
+        this.comprobados == 0 -> "La biblioteca ya está actualizada."
+        this.actualizados == 0 -> "Comprobados ${this.comprobados} libros, sin cambios."
+        else -> "Actualizados ${this.actualizados} de ${this.comprobados} libros."
+    }
 }

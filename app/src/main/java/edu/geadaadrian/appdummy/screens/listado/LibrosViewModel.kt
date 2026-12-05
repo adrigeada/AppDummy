@@ -175,12 +175,7 @@ class LibrosViewModel(
         }
     }
 
-     fun mensajeDe(resultado: ResultadoSincronizacion): String = when {
-        resultado.haFallado -> resultado.error ?: "No se ha podido sincronizar."
-        resultado.comprobados == 0 -> "La biblioteca ya está actualizada."
-        resultado.actualizados == 0 -> "Comprobados ${resultado.comprobados} libros, sin cambios."
-        else -> "Actualizados ${resultado.actualizados} de ${resultado.comprobados} libros."
-    }
+    private fun mensajeDe(resultado : ResultadoSincronizacion):String = resultado.mensaje()
 
 
 
