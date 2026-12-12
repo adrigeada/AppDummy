@@ -6,7 +6,7 @@ object OpenLibrary {
     const val COVERS_URL = "https://covers.openlibrary.org/b/"
 
     // Campos que se solicitan al servidor: reduce drásticamente el tamaño de la respuesta
-    const val CAMPOS = "key,title,author_name,first_publish_year,isbn,cover_i"
+    const val CAMPOS = "key,title,author_name,first_publish_year,isbn,cover_i,author_key"
 
     // Identifica la app ante Open Library (triplica el límite de peticiones)
     const val USER_AGENT = "AppDummy/1.0 (fotosgeada@gmail.com)"

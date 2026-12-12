@@ -25,5 +25,9 @@ data class LibroDto(
 
     // "cover_i": 11200092 — identificador interno de la portada, NO una URL
     @SerializedName("cover_i")
-    val coverId: Int? = null
+    val coverId: Int? = null,
+
+    // "author_key": ["/authors/OL21745884W"] — array, puede tener varios autores
+    @SerializedName("author_key")
+    val authorKey: List<String>? = null
 )

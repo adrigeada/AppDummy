@@ -1,6 +1,9 @@
 package edu.geadaadrian.appdummy.data.datasource.remote
+import edu.geadaadrian.appdummy.data.datasource.remote.autor.AutorDto
+import edu.geadaadrian.appdummy.data.datasource.remote.autor.ObrasDto
 import edu.geadaadrian.appdummy.data.datasource.remote.dto.BusquedaResponseDto
 import retrofit2.http.GET
+import retrofit2.http.Path
 import retrofit2.http.Query
 
 interface OpenLibraryApiService {
@@ -24,4 +27,14 @@ interface OpenLibraryApiService {
         @Query("limit")  limite: Int = 10,
         @Query("page")   pagina: Int = 1
     ): BusquedaResponseDto
+
+    @GET("authors/{authorKey}.json")
+    suspend fun buscarAutor(
+        @Path("authorKey") authorKey: String,
+    ): AutorDto
+
+    @GET("authors/{authorKey}/works.json")
+    suspend fun buscarObrasDeAutor(
+        @Path("authorKey") authorKey: String,
+    ): ObrasDto
 }
