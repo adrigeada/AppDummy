@@ -18,6 +18,9 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import android.net.Uri
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
 
 class DetalleViewModel(
     application: Application,
@@ -26,21 +29,12 @@ class DetalleViewModel(
 ) : AndroidViewModel(application) {
 
     private val libroId: String = savedStateHandle.toRoute<Detalle>().id
-    private val _uiState = MutableStateFlow<DetalleUiState>(DetalleUiState.Cargando)
-    val uiState: StateFlow<DetalleUiState> = _uiState.asStateFlow()
+    val uiState = repository.observarPorId(libroId)
+     .map { libro -> if (libro == null) DetalleUiState.NoEncontrado else
+        DetalleUiState.Exito(libro) }
+     .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000),
+    DetalleUiState.Cargando)
 
-
-    init {
-        cargarDetalle()
-    }
-
-    private fun cargarDetalle() {
-        viewModelScope.launch {
-            val libro = repository.obtenerPorId(libroId)
-            _uiState.value = if (libro != null) DetalleUiState.Exito(libro)
-            else DetalleUiState.NoEncontrado
-        }
-    }
 
     fun asignarPortadaLocal(uri: Uri) {
         viewModelScope.launch {
@@ -48,7 +42,7 @@ class DetalleViewModel(
             val fichero = AlmacenPortadas.copiarDesdeUri(contexto, uri, libroId)
             repository.guardarPortadaLocal(libroId, fichero?.absolutePath)
             AlmacenPortadas.limpiarAnteriores(contexto, libroId, conservar = fichero)
-            cargarDetalle()
+
         }
     }
 
@@ -58,7 +52,7 @@ class DetalleViewModel(
             val contexto = getApplication<Application>()
             repository.guardarPortadaLocal(libroId, null)
             AlmacenPortadas.limpiarAnteriores(contexto, libroId, conservar = null)
-            cargarDetalle()
+
         }
     }
 
