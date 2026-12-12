@@ -13,17 +13,21 @@ import coil3.compose.AsyncImage
 import coil3.request.ImageRequest
 import coil3.request.crossfade
 import edu.geadaadrian.appdummy.R
+import java.io.File
 
 @Composable
 fun CaratulaLibro (
     coverUrl: String?,
+    portadaLocal: String?,
     titulo: String,
     modifier: Modifier = Modifier
 ){
+    // Prioridad: portada propia del usuario > portada de Open Library > nocover.jpg
+    val origen: Any? = portadaLocal?.let { File(it) } ?: coverUrl
 
     AsyncImage(
         model = ImageRequest.Builder(LocalContext.current)
-            .data(coverUrl)            // si es null, Coil muestra directamente el error
+            .data(origen)            // si es null, Coil muestra directamente el error
             .crossfade(true)
             .build(),
         // placeholder: imagen mientras se descarga

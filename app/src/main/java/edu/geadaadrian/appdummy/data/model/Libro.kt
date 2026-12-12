@@ -38,5 +38,8 @@ data class Libro(
     val leido: Boolean = false,
 
     @ColumnInfo(name = "actualizado_en")
-    val actualizadoEn : Long = 0L
+    val actualizadoEn : Long = 0L,
+
+    @ColumnInfo(name = "portada_local")
+    val portadaLocal : String? = null
 )

@@ -52,6 +52,7 @@ fun ItemLibro(libro: Libro,
             Text(libro.titulo, style = MaterialTheme.typography.titleSmall)
             CaratulaLibro(
                 coverUrl = libro.cover,
+                portadaLocal = libro.portadaLocal,
                 titulo = libro.titulo,
                 modifier = Modifier
                     .width(200.dp)

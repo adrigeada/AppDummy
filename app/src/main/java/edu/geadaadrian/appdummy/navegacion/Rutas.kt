@@ -9,3 +9,7 @@ import kotlinx.serialization.Serializable
 @Serializable data object Permisos
 
 @Serializable data object NuevoLibro
+
+@Serializable data class Camara(val libroId: String)
+
+@Serializable data object Reproductor

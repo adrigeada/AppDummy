@@ -109,6 +109,12 @@ interface LibrosDao {
     @Query("UPDATE libros SET leido = NOT leido WHERE id = :id")
     suspend fun toggleLeido(id: String)
 
+
+     //Guarda (o borra, si [ruta] es null) la ruta de la portada propia.
+     //Es una actualización selectiva: no toca ninguna otra columna.
+    @Query("UPDATE libros SET portada_local = :ruta WHERE id = :id")
+    suspend fun actualizarPortadaLocal(id: String, ruta: String?)
+
     // @Transaction: garantiza que varias operaciones se ejecutan de forma atómica
     // Si alguna falla, todas se revierten (rollback)
     @Transaction

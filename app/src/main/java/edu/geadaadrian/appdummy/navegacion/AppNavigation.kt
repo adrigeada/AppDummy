@@ -12,12 +12,14 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import edu.geadaadrian.appdummy.screens.bienvenida.PantallaBienvenida
+import edu.geadaadrian.appdummy.screens.camara.PantallaCamara
 import edu.geadaadrian.appdummy.screens.detalle.PantallaDetalle
 import edu.geadaadrian.appdummy.screens.favoritos.PantallaFavoritos
 import edu.geadaadrian.appdummy.screens.listado.PantallaListado
 import edu.geadaadrian.appdummy.screens.nuevo.PantallaNuevoLibro
 import edu.geadaadrian.appdummy.screens.permisos.PantallaGestionPermisos
 
+private const val CLAVE_PORTADA = "portadaCapturada"
 @Composable
 fun AppNavigation(navController: NavHostController = rememberNavController()) {
     Scaffold(
@@ -58,7 +60,10 @@ fun AppNavigation(navController: NavHostController = rememberNavController()) {
 
             composable<Detalle> {
                 PantallaDetalle(
-                    onVolver = { navController.navigateUp() }
+                    onVolver = { navController.navigateUp() },
+                    onAbrirCamara = { idLibro ->
+                        navController.navigate(Camara(libroId = idLibro))
+                    }
                 )
             }
 
@@ -85,6 +90,23 @@ fun AppNavigation(navController: NavHostController = rememberNavController()) {
                 PantallaNuevoLibro(
                     onGuardado = { navController.navigateUp() },
                     onCancelar = { navController.navigateUp() }
+                )
+            }
+
+            composable<Camara> {backStackEntry ->
+                val ruta: Camara = backStackEntry.toRoute<Camara>()
+                PantallaCamara(
+                    libroId = ruta.libroId,
+                    onVolver = { navController.navigateUp() },
+                    onFotoCapturada = { uri ->
+                        // La foto ya está escrita. Dejamos su Uri en la entrada anterior
+                        // de la pila —la de Detalle— y volvemos.
+                        navController.previousBackStackEntry
+                            ?.savedStateHandle
+                            ?.set(CLAVE_PORTADA, uri)
+                        navController.navigateUp()
+                    }
+
                 )
             }
         }

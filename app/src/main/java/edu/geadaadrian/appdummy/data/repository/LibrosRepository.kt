@@ -129,5 +129,16 @@ class LibrosRepository(
         else -> "Error HTTP $codigo"
     }
 
+    // ─── Añadir a LibrosRepository (T7) ──────────────────────────────────────────
+    /**
+     * Registra la portada propia de un libro.
+     * El repositorio no sabe nada de cámaras ni de galerías: recibe una ruta
+     * de fichero ya resuelta. Es lo que mantiene la capa de datos independiente
+     * del framework multimedia.
+     */
+    suspend fun guardarPortadaLocal(libroId: String, ruta: String?) {
+        localDataSource.actualizarPortadaLocal(libroId, ruta)
+    }
+
 
 }

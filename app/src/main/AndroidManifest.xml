@@ -8,6 +8,7 @@
 
     <!-- Permisos peligrosos (requieren aprobación del usuario) -->
     <uses-permission android:name="android.permission.CAMERA" />
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
 <!--    <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />  &lt;!&ndash; Android 13+ &ndash;&gt;-->
 <!--    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />-->
 

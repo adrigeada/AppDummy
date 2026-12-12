@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.SearchOff
@@ -31,12 +32,14 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.compose.runtime.*
 import androidx.compose.ui.tooling.preview.Preview
+import edu.geadaadrian.appdummy.screens.componentes.CaratulaLibro
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PantallaDetalle(
     modifier: Modifier = Modifier,
     onVolver: () -> Unit,
+    onAbrirCamara: (String) -> Unit = {},
     viewModel: DetalleViewModel = viewModel(factory = DetalleViewModel.Factory)
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -68,6 +71,16 @@ fun PantallaDetalle(
                             .padding(24.dp),
                         verticalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
+                        CaratulaLibro(
+                            coverUrl = estado.libro.cover,
+                            portadaLocal = estado.libro.portadaLocal,
+                            titulo = estado.libro.titulo,
+                            modifier = Modifier.width(160.dp)
+                        )
+                        Button(onClick = { onAbrirCamara(estado.libro.id) }) {
+                            Text("Abrir cámara")
+                            Modifier.width(8.dp)
+                        }
                         Text(
                             text = estado.libro.titulo,
                             style = MaterialTheme.typography.headlineMedium

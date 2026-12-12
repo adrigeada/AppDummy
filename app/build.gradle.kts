@@ -49,6 +49,7 @@ room {
 
 dependencies {
     implementation(platform(libs.androidx.compose.bom))
+    implementation(libs.androidx.compiler)
     implementation(libs.androidx.compose.material3)
     implementation(libs.androidx.compose.runtime)
     implementation(libs.androidx.compose.ui)
@@ -106,5 +107,16 @@ dependencies {
 
     // Gson — deserialización de JSON a objetos Kotlin/Java (ya añadido en T4)
     implementation(libs.gson)
+
+    // CameraX
+    implementation(libs.androidx.camera.core)
+    implementation(libs.androidx.camera.camera2)     // implementación sobre Camera2
+    implementation(libs.androidx.camera.lifecycle)   // vinculación con el Lifecycle
+    implementation(libs.androidx.camera.view)        // PreviewView
+    implementation(libs.androidx.camera.video)       // VideoCapture (sección 9)
+
+    // Media3 — reproducción de vídeo
+    implementation(libs.androidx.media3.exoplayer)
+    implementation(libs.androidx.media3.ui)          // PlayerView
 
 }
