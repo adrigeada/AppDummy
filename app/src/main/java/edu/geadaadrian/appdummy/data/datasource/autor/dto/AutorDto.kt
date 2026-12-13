@@ -1,4 +1,4 @@
-package edu.geadaadrian.appdummy.data.datasource.remote.autor
+package edu.geadaadrian.appdummy.data.datasource.autor.dto
 
 import com.google.gson.JsonDeserializationContext
 import com.google.gson.JsonDeserializer
@@ -15,7 +15,7 @@ data class AutorDto(
     val name: String? = null,
 
     @SerializedName("birth_date")
-    val birth_date: String? = null,
+    val birthDate: String? = null,
 
     @JsonAdapter(BioGsonDeserializer::class)
     val bio: Any? = null,

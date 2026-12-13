@@ -11,6 +11,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
+import edu.geadaadrian.appdummy.screens.autor.PantallaAutor
 import edu.geadaadrian.appdummy.screens.bienvenida.PantallaBienvenida
 import edu.geadaadrian.appdummy.screens.camara.PantallaCamara
 import edu.geadaadrian.appdummy.screens.detalle.PantallaDetalle
@@ -63,7 +64,11 @@ fun AppNavigation(navController: NavHostController = rememberNavController()) {
                     onVolver = { navController.navigateUp() },
                     onAbrirCamara = { idLibro ->
                         navController.navigate(Camara(libroId = idLibro))
+                    },
+                    onAutor = { autorId ->
+                        navController.navigate(Autor(autorId = autorId ?: ""))
                     }
+
                 )
             }
 
@@ -108,6 +113,11 @@ fun AppNavigation(navController: NavHostController = rememberNavController()) {
                     }
 
                 )
+            }
+
+            composable<Autor> { backStackEntry ->
+                val ruta: Autor = backStackEntry.toRoute<Autor>()
+                PantallaAutor()
             }
         }
     }

@@ -13,3 +13,5 @@ import kotlinx.serialization.Serializable
 @Serializable data class Camara(val libroId: String)
 
 @Serializable data object Reproductor
+
+@Serializable data class Autor(val autorId: String)

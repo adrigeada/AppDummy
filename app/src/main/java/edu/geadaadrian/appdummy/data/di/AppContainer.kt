@@ -25,7 +25,7 @@ class DefaultAppContainer(context: Context) : AppContainer {
         AppDatabase.getDatabase(context)
     }
     private val localDataSource: LocalDataSource by lazy {
-        LocalDataSource(database.libroDao())
+        LocalDataSource(database.libroDao(), database.autorDao())
     }
 
 

@@ -40,6 +40,7 @@ fun PantallaDetalle(
     modifier: Modifier = Modifier,
     onVolver: () -> Unit,
     onAbrirCamara: (String) -> Unit = {},
+    onAutor: (String?) -> Unit = {},
     viewModel: DetalleViewModel = viewModel(factory = DetalleViewModel.Factory)
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -87,7 +88,7 @@ fun PantallaDetalle(
                         )
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             AssistChip(
-                                onClick = {},
+                                onClick = { onAutor(estado.libro.idAutor) },
                                 label = { Text(estado.libro.autor) }
                             )
                             AssistChip(

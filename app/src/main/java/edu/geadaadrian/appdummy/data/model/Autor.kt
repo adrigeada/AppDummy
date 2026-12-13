@@ -7,7 +7,7 @@ import androidx.room.PrimaryKey
 @Entity(tableName = "autores")
 data class Autor(
     @PrimaryKey
-    val key: String,
+    val id: String,
 
     @ColumnInfo(name = "nombre")
     val nombre: String,

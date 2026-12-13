@@ -1,0 +1,24 @@
+package edu.geadaadrian.appdummy.data.datasource.local
+
+import androidx.room.migration.Migration
+import androidx.sqlite.db.SupportSQLiteDatabase
+
+val MIGRATION_3_4 = object : Migration(3, 4) {
+    override fun migrate(database: SupportSQLiteDatabase) {
+        // Agregar la columna "id_autor" a la tabla "libros"
+        database.execSQL("ALTER TABLE libros ADD COLUMN id_autor TEXT")
+
+        // Crear la tabla "autores"
+        database.execSQL("""
+            CREATE TABLE IF NOT EXISTS autores (
+                id TEXT PRIMARY KEY NOT NULL,
+                nombre TEXT NOT NULL,
+                fecha_nacimiento TEXT,
+                biografia TEXT,
+                foto TEXT,
+                obras TEXT,
+                actualizado_en INTEGER NOT NULL
+            )
+        """.trimIndent())
+    }
+}

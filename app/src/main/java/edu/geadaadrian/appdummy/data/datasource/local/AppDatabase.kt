@@ -5,17 +5,20 @@ import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
 import androidx.room.TypeConverters
+import edu.geadaadrian.appdummy.data.datasource.autor.AutoresDao
 import edu.geadaadrian.appdummy.data.model.Libro
+import edu.geadaadrian.appdummy.data.model.Autor
 
 @Database(
-    entities = [Libro::class],   // lista de todas las @Entity de la app
-    version = 3,                 // versión del esquema — incrementar al hacer cambios
+    entities = [Libro::class, Autor::class],   // lista de todas las @Entity de la app
+    version = 4,                 // versión del esquema — incrementar al hacer cambios
     exportSchema = true          // exportar esquema a /schemas para migraciones
 )
 @TypeConverters(Converters::class)  // clase con @TypeConverter para tipos complejos
 abstract class AppDatabase : RoomDatabase() {
     // Room genera la implementación concreta en tiempo de compilación
     abstract fun libroDao(): LibrosDao
+    abstract fun autorDao(): AutoresDao
 
     companion object {
         @Volatile
@@ -28,9 +31,7 @@ abstract class AppDatabase : RoomDatabase() {
                     AppDatabase::class.java,
                     "appdummy_database"
                 )
-                    // Para proyectos de aprendizaje: si cambia el esquema, borra y recrea la BD
-                    // En producción real se escribirían objetos Migration en lugar de esto
-                    .fallbackToDestructiveMigration(dropAllTables = true)
+                    .addMigrations(MIGRATION_3_4)  // agregar migraciones aquí
                     .build()
                     .also { INSTANCE = it }
             }

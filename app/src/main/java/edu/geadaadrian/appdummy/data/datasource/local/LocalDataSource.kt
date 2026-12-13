@@ -1,9 +1,11 @@
 package edu.geadaadrian.appdummy.data.datasource.local
 
+import edu.geadaadrian.appdummy.data.datasource.autor.AutoresDao
+import edu.geadaadrian.appdummy.data.model.Autor
 import edu.geadaadrian.appdummy.data.model.Libro
 import kotlinx.coroutines.flow.Flow
 
-class LocalDataSource(private val dao: LibrosDao) {
+class LocalDataSource(private val dao: LibrosDao, private val autorDao: AutoresDao) {
     // Consultas reactivas — exponen el Flow del DAO
     fun observarTodos(): Flow<List<Libro>> = dao.observarTodos()
     fun observarFavoritos(): Flow<List<Libro>> = dao.observarFavoritos()
@@ -47,5 +49,16 @@ class LocalDataSource(private val dao: LibrosDao) {
 
     suspend fun actualizarPortadaLocal(id: String, ruta: String?) =
         dao.actualizarPortadaLocal(id, ruta)
+
+    //AUTORES
+
+    suspend fun guardarAutor(autor: Autor) =
+        autorDao.guardar(autor)
+
+    suspend fun obtenerAutor(key: String): Autor? =
+        autorDao.obtener(key)
+
+    fun observarAutor(key: String): Flow<Autor?> =
+        autorDao.observar(key)
 
 }

@@ -2,6 +2,7 @@ package edu.geadaadrian.appdummy.data.repository
 
 import edu.geadaadrian.appdummy.data.datasource.local.LocalDataSource
 import edu.geadaadrian.appdummy.data.datasource.remote.RemoteDataSource
+import edu.geadaadrian.appdummy.data.model.Autor
 import edu.geadaadrian.appdummy.data.model.Libro
 import kotlinx.coroutines.flow.Flow
 import retrofit2.HttpException
@@ -54,6 +55,19 @@ class LibrosRepository(
 
     suspend fun buscarEnApiPorIsbn(isbn: String): Result<Libro?> =
         ejecutarPeticion { remoteDataSource.buscarPorIsbn(isbn) }
+
+    //Reto final: obtener autor completo
+    suspend fun obtenerAutorCompleto(id: String): Result<Autor?> =
+        ejecutarPeticion { remoteDataSource.obtenerAutorCompleto(id) }
+
+    suspend fun refrescarAutor(id: String, forzar: Boolean = false): Result<Any?> {
+        val guardado = localDataSource.obtenerAutor(id)       // lectura puntual
+        val vigente = guardado != null &&
+                System.currentTimeMillis() - guardado.actualizadoEn < PERIODO_VALIDEZ.inWholeMilliseconds
+        if (vigente && !forzar) return Result.success(Unit)    // no se llama a la API
+
+        return ejecutarPeticion { remoteDataSource.obtenerAutorCompleto(id) }
+    }
 
 
     // ─────────────── Sincronización offline-first (T6) ──────────────────────────────────

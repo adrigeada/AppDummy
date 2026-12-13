@@ -1,8 +1,12 @@
 package edu.geadaadrian.appdummy.data.datasource.remote
 
+import edu.geadaadrian.appdummy.data.datasource.autor.dto.toAutor
 import edu.geadaadrian.appdummy.data.datasource.remote.dto.toLibro
 import edu.geadaadrian.appdummy.data.datasource.remote.dto.toLibros
+import edu.geadaadrian.appdummy.data.model.Autor
 import edu.geadaadrian.appdummy.data.model.Libro
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 
 class RemoteDataSource(private val apiService: OpenLibraryApiService) {
 
@@ -23,4 +27,11 @@ class RemoteDataSource(private val apiService: OpenLibraryApiService) {
             // Se conserva el ISBN que escribió el usuario: la obra puede devolver
             // primero el de otra edición distinta a la buscada
             ?.toLibro(isbnBuscado = isbn)
+
+    //RETO FINAL
+    suspend fun obtenerAutorCompleto(id: String): Autor? = coroutineScope {
+        val ficha = async { apiService.buscarAutor(id) }
+        val obras = async { apiService.buscarObrasDeAutor(id) }
+        ficha.await().toAutor(obras.await())
+    }
 }
