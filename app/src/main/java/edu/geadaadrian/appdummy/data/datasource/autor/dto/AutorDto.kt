@@ -11,11 +11,14 @@ data class AutorDto(
     @SerializedName("key")
     val key: String? = null,
 
-    @SerializedName("personal_name")
+    @SerializedName("name")
     val name: String? = null,
 
     @SerializedName("birth_date")
     val birthDate: String? = null,
+
+    @SerializedName("death_date")
+    val deathDate: String? = null,
 
     @JsonAdapter(BioGsonDeserializer::class)
     val bio: Any? = null,

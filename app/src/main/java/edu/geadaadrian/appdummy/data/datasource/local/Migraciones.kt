@@ -16,7 +16,7 @@ val MIGRATION_3_4 = object : Migration(3, 4) {
                 fecha_nacimiento TEXT,
                 biografia TEXT,
                 foto TEXT,
-                obras TEXT,
+                obras TEXT NOT NULL,
                 actualizado_en INTEGER NOT NULL
             )
         """.trimIndent())
