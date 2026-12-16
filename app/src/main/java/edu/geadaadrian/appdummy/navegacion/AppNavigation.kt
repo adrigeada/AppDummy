@@ -1,11 +1,16 @@
 package edu.geadaadrian.appdummy.navegacion
 
+import android.net.Uri
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -13,6 +18,7 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import edu.geadaadrian.appdummy.screens.bienvenida.PantallaBienvenida
 import edu.geadaadrian.appdummy.screens.camara.PantallaCamara
+import edu.geadaadrian.appdummy.screens.detalle.DetalleViewModel
 import edu.geadaadrian.appdummy.screens.detalle.PantallaDetalle
 import edu.geadaadrian.appdummy.screens.favoritos.PantallaFavoritos
 import edu.geadaadrian.appdummy.screens.listado.PantallaListado
@@ -58,15 +64,6 @@ fun AppNavigation(navController: NavHostController = rememberNavController()) {
                 )
             }
 
-            composable<Detalle> {
-                PantallaDetalle(
-                    onVolver = { navController.navigateUp() },
-                    onAbrirCamara = { idLibro ->
-                        navController.navigate(Camara(libroId = idLibro))
-                    }
-                )
-            }
-
             composable<Favoritos> {
                 PantallaFavoritos(
                     onNavegaADetalle = { id ->
@@ -90,6 +87,36 @@ fun AppNavigation(navController: NavHostController = rememberNavController()) {
                 PantallaNuevoLibro(
                     onGuardado = { navController.navigateUp() },
                     onCancelar = { navController.navigateUp() }
+                )
+            }
+
+            composable<Detalle> {backStackEntry ->
+                val ruta: Detalle = backStackEntry.toRoute<Detalle>()
+
+                // El ViewModel se crea aquí, y no como parámetro por defecto de
+                // PantallaDetalle, porque el efecto de más abajo necesita invocarlo.
+                val viewModel: DetalleViewModel = viewModel(factory = DetalleViewModel.factoryConId(ruta.id))
+
+                // El resultado que dejó PantallaCamara, si lo hay.
+                val uriCapturada by backStackEntry.savedStateHandle
+                    .getStateFlow<Uri?>(CLAVE_PORTADA, null)
+                    .collectAsStateWithLifecycle()
+
+                LaunchedEffect(uriCapturada) {
+                    uriCapturada?.let { uri ->
+                        viewModel.asignarPortadaCapturada(uri)
+                        // Consumir el resultado: sin esto se volvería a aplicar en cada
+                        // recomposición o al girar el dispositivo.
+                        backStackEntry.savedStateHandle[CLAVE_PORTADA] = null
+                    }
+                }
+                PantallaDetalle(
+                    libroId = ruta.id,
+                    viewModel = viewModel,
+                    onVolver = { navController.navigateUp() },
+                    onAbrirCamara = { idLibro ->
+                        navController.navigate(Camara(libroId = idLibro))
+                    }
                 )
             }
 

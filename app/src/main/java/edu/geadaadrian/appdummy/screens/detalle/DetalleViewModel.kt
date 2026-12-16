@@ -21,6 +21,7 @@ import android.net.Uri
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import java.io.File
 
 class DetalleViewModel(
     application: Application,
@@ -46,6 +47,24 @@ class DetalleViewModel(
         }
     }
 
+    /**
+     * Origen: cámara. CameraX ya ha escrito el JPEG en su destino definitivo,
+     * así que copiarlo sería duplicar trabajo: basta con registrar su ruta.
+     */
+    fun asignarPortadaCapturada(uri: Uri) {
+        viewModelScope.launch {
+            val contexto = getApplication<Application>()
+            // Uri.fromFile() conserva la ruta absoluta en uri.path.
+            val fichero = uri.path?.let { File(it) }
+
+            if (fichero != null && fichero.exists() && fichero.length() > 0) {
+                repository.guardarPortadaLocal(libroId, fichero.absolutePath)
+                AlmacenPortadas.limpiarAnteriores(contexto, libroId, conservar = fichero)
+            }
+
+        }
+    }
+
     /** Elimina la portada propia y vuelve a mostrar la de Open Library. */
     fun quitarPortadaLocal() {
         viewModelScope.launch {
@@ -57,7 +76,7 @@ class DetalleViewModel(
     }
 
     companion object {
-        val Factory: ViewModelProvider.Factory = viewModelFactory {
+        fun factoryConId(id : String): ViewModelProvider.Factory = viewModelFactory {
             initializer {
                 val app = checkNotNull(
                     this[ViewModelProvider.AndroidViewModelFactory.APPLICATION_KEY]

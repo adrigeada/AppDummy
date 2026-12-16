@@ -23,6 +23,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -33,14 +34,16 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.compose.runtime.*
 import androidx.compose.ui.tooling.preview.Preview
 import edu.geadaadrian.appdummy.screens.componentes.CaratulaLibro
+import edu.geadaadrian.appdummy.screens.componentes.SelectorPortada
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PantallaDetalle(
     modifier: Modifier = Modifier,
+    libroId: String,
     onVolver: () -> Unit,
     onAbrirCamara: (String) -> Unit = {},
-    viewModel: DetalleViewModel = viewModel(factory = DetalleViewModel.Factory)
+    viewModel: DetalleViewModel
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
@@ -77,10 +80,17 @@ fun PantallaDetalle(
                             titulo = estado.libro.titulo,
                             modifier = Modifier.width(160.dp)
                         )
-                        Button(onClick = { onAbrirCamara(estado.libro.id) }) {
-                            Text("Abrir cámara")
-                            Modifier.width(8.dp)
+                        SelectorPortada(
+                            onImagenElegida = { uri -> viewModel.asignarPortadaLocal(uri) },
+                            onAbrirCamara = { onAbrirCamara(estado.libro.id) }
+                        )
+
+                        if (estado.libro.portadaLocal != null){
+                            TextButton(onClick = {viewModel.quitarPortadaLocal()}) {
+                                Text("Quitar portada local")
+                            }
                         }
+
                         Text(
                             text = estado.libro.titulo,
                             style = MaterialTheme.typography.headlineMedium
@@ -126,10 +136,12 @@ fun PantallaDetalle(
     }
 }
 
-@Preview(showBackground = true)
-@Composable
-fun PantallaDetallePreview(){
-    PantallaDetalle(
-        onVolver = {}
-    )
-}
+//@Preview(showBackground = true)
+//@Composable
+//fun PantallaDetallePreview(){
+//    PantallaDetalle(
+//        libroId = "",
+//        viewModel = DetalleViewModel(),
+//        onVolver = {}
+//    )
+//}
