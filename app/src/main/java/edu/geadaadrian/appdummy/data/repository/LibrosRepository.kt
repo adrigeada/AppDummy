@@ -4,6 +4,8 @@ import edu.geadaadrian.appdummy.data.datasource.local.LocalDataSource
 import edu.geadaadrian.appdummy.data.datasource.remote.RemoteDataSource
 import edu.geadaadrian.appdummy.data.model.Autor
 import edu.geadaadrian.appdummy.data.model.Libro
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.Flow
 import retrofit2.HttpException
 import java.io.IOException
@@ -56,17 +58,39 @@ class LibrosRepository(
     suspend fun buscarEnApiPorIsbn(isbn: String): Result<Libro?> =
         ejecutarPeticion { remoteDataSource.buscarPorIsbn(isbn) }
 
-    //Reto final: obtener autor completo
-    suspend fun obtenerAutorCompleto(id: String): Result<Autor?> =
-        ejecutarPeticion { remoteDataSource.obtenerAutorCompleto(id) }
+    //Reto final: obtener autor completo offline first
+    fun observarAutor(id: String): Flow<Autor?> =
+        localDataSource.observarAutor(id)
 
-    suspend fun refrescarAutor(id: String, forzar: Boolean = false): Result<Any?> {
-        val guardado = localDataSource.obtenerAutor(id)       // lectura puntual
+    // Descarga ficha y obras EN PARALELO y guarda el resultado en Room.
+    suspend fun refrescarAutor(id: String, forzar: Boolean = false): Result<Unit> {
+        val guardado = localDataSource.obtenerAutor(id)
         val vigente = guardado != null &&
                 System.currentTimeMillis() - guardado.actualizadoEn < PERIODO_VALIDEZ.inWholeMilliseconds
-        if (vigente && !forzar) return Result.success(Unit)    // no se llama a la API
+        if (vigente && !forzar) return Result.success(Unit)
 
-        return ejecutarPeticion { remoteDataSource.obtenerAutorCompleto(id) }
+        val resultado = ejecutarPeticion {
+            // Las dos peticiones arrancan a la vez. Si una falla, coroutineScope
+            // cancela la otra y relanza la excepción, que captura ejecutarPeticion.
+            coroutineScope {
+                val ficha = async { remoteDataSource.obtenerAutor(id) }
+                val obras = async { remoteDataSource.obtenerObrasDeAutor(id) }
+                ficha.await()?.copy(obras = obras.await())
+            }
+        }
+
+        // fold es inline: se puede llamar a funciones suspend dentro
+        return resultado.fold(
+            onSuccess = { autor ->
+                if (autor == null) {
+                    Result.failure(Exception("Open Library no tiene datos de este autor."))
+                } else {
+                    localDataSource.guardarAutor(autor)   // Room es la fuente de verdad
+                    Result.success(Unit)
+                }
+            },
+            onFailure = { Result.failure(it) }
+        )
     }
 
 

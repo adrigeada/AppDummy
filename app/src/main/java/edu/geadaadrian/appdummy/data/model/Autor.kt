@@ -13,13 +13,16 @@ data class Autor(
     val nombre: String,
 
     @ColumnInfo(name = "fecha_nacimiento")
-    val fechaNacimiento: String?,
+    val fechaNacimiento: String? = null,
+
+    @ColumnInfo(name = "fecha_fallecimiento")
+    val fechaFallecimiento: String? = null,
 
     @ColumnInfo(name = "biografia")
-    val biografia: String?,
+    val biografia: String? = null,
 
     @ColumnInfo(name = "foto")
-    val foto: String?,
+    val foto: String? = null,
 
     @ColumnInfo(name = "obras")
     val obras: List<String> = emptyList(),

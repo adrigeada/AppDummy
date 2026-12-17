@@ -14,4 +14,4 @@ import kotlinx.serialization.Serializable
 
 @Serializable data object Reproductor
 
-@Serializable data class Autor(val autorId: String)
+@Serializable data class Autor(val autorId: String?)

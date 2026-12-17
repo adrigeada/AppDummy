@@ -20,9 +20,12 @@ data class AutorDto(
     @SerializedName("death_date")
     val deathDate: String? = null,
 
+    //Bio puede ser un String o un objeto con un campo "value" que contiene el texto de la biografía
+    @SerializedName("bio")
     @JsonAdapter(BioGsonDeserializer::class)
-    val bio: Any? = null,
+    val bio: String? = null,
 
+    //Lista de ids de fotos. Las -1 indican que no hay foto disponible.
     @SerializedName("photos")
     val photos: List<Int>? = null,
 

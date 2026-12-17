@@ -89,6 +89,7 @@ interface LibrosDao {
             year = :year,
             isbn= :isbn,
             cover = :cover,
+            id_autor = :idAutor,
             actualizado_en = :actualizadoEn
         WHERE id = :id
     """)
@@ -99,6 +100,7 @@ interface LibrosDao {
         year: Int?,
         isbn: String,
         cover: String?,
+        idAutor: String?,
         actualizadoEn: Long
     )
 
@@ -130,7 +132,8 @@ interface LibrosDao {
                     year = libro.year,
                     isbn = libro.isbn,
                     cover = libro.cover,
-                    actualizadoEn = instante
+                    actualizadoEn = instante,
+                    idAutor = libro.idAutor
                 )
             }
         }

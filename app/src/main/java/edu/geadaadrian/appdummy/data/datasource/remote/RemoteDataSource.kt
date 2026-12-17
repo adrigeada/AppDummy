@@ -1,6 +1,7 @@
 package edu.geadaadrian.appdummy.data.datasource.remote
 
 import edu.geadaadrian.appdummy.data.datasource.autor.dto.toAutor
+import edu.geadaadrian.appdummy.data.datasource.autor.dto.toTitulos
 import edu.geadaadrian.appdummy.data.datasource.remote.dto.toLibro
 import edu.geadaadrian.appdummy.data.datasource.remote.dto.toLibros
 import edu.geadaadrian.appdummy.data.model.Autor
@@ -28,10 +29,12 @@ class RemoteDataSource(private val apiService: OpenLibraryApiService) {
             // primero el de otra edición distinta a la buscada
             ?.toLibro(isbnBuscado = isbn)
 
-    //RETO FINAL
-    suspend fun obtenerAutorCompleto(id: String): Autor? = coroutineScope {
-        val ficha = async { apiService.buscarAutor(id) }
-        val obras = async { apiService.buscarObrasDeAutor(id) }
-        ficha.await().toAutor(obras.await())
-    }
+    //RETO
+
+    suspend fun obtenerAutor(id: String): Autor? =
+        apiService.buscarAutor(authorKey = id).toAutor()
+
+    suspend fun obtenerObrasDeAutor(id: String): List<String> =
+        apiService.buscarObrasDeAutor(authorKey = id).toTitulos()
+
 }

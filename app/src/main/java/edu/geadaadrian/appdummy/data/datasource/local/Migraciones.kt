@@ -11,13 +11,15 @@ val MIGRATION_3_4 = object : Migration(3, 4) {
         // Crear la tabla "autores"
         database.execSQL("""
             CREATE TABLE IF NOT EXISTS autores (
-                id TEXT PRIMARY KEY NOT NULL,
+                id TEXT NOT NULL,
                 nombre TEXT NOT NULL,
                 fecha_nacimiento TEXT,
+                fecha_fallecimiento TEXT,
                 biografia TEXT,
                 foto TEXT,
                 obras TEXT NOT NULL,
-                actualizado_en INTEGER NOT NULL
+                actualizado_en INTEGER NOT NULL,
+                PRIMARY KEY(id)
             )
         """.trimIndent())
     }

@@ -44,7 +44,8 @@ class LocalDataSource(private val dao: LibrosDao, private val autorDao: AutoresD
             datos.year,
             datos.isbn,
             datos.cover,
-            actualizadoEn = instante
+            actualizadoEn = instante,
+            idAutor = datos.idAutor
         )
 
     suspend fun actualizarPortadaLocal(id: String, ruta: String?) =

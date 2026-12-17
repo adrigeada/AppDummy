@@ -87,8 +87,9 @@ fun PantallaDetalle(
                             style = MaterialTheme.typography.headlineMedium
                         )
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            val idAutor = estado.libro.idAutor
                             AssistChip(
-                                onClick = { onAutor(estado.libro.idAutor) },
+                                onClick = { idAutor?.let { onAutor(it) } },
                                 label = { Text(estado.libro.autor) }
                             )
                             AssistChip(

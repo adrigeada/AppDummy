@@ -27,7 +27,7 @@ data class LibroDto(
     @SerializedName("cover_i")
     val coverId: Int? = null,
 
-    // "author_key": ["/authors/OL21745884W"] — array, puede tener varios autores
+    // "author_key": ["OL21745884W"] — array, puede tener varios autores
     @SerializedName("author_key")
     val authorKey: List<String>? = null
 )

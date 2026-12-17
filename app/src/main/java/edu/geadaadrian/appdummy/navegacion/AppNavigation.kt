@@ -66,7 +66,7 @@ fun AppNavigation(navController: NavHostController = rememberNavController()) {
                         navController.navigate(Camara(libroId = idLibro))
                     },
                     onAutor = { autorId ->
-                        navController.navigate(Autor(autorId = autorId ?: ""))
+                        navController.navigate(Autor(autorId = autorId))
                     }
 
                 )
@@ -115,9 +115,8 @@ fun AppNavigation(navController: NavHostController = rememberNavController()) {
                 )
             }
 
-            composable<Autor> { backStackEntry ->
-                val ruta: Autor = backStackEntry.toRoute<Autor>()
-                PantallaAutor()
+            composable<Autor> {
+                //PantallaAutor(onVolver = { navController.navigateUp() })
             }
         }
     }
