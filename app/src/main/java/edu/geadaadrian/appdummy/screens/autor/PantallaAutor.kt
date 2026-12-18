@@ -31,6 +31,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import edu.geadaadrian.appdummy.screens.componentes.CaratulaLibro
+import androidx.compose.foundation.lazy.items
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -75,19 +76,26 @@ fun PantallaAutor(
                                 modifier = Modifier.width(160.dp)
                             )
 
-                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Text(
+                                text = estado.autor.nombre,
+                                style = MaterialTheme.typography.headlineMedium
+                            )
+
+                            Spacer(modifier = Modifier.height(8.dp))
+
+                            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                 estado.autor.fechaNacimiento?.let{ nacimiento ->
                                     Text(
-                                        text = "Nacimiento: ${nacimiento}",
-                                        style = MaterialTheme.typography.headlineMedium
+                                        text = "Nacimiento: $nacimiento",
+                                        style = MaterialTheme.typography.bodyLarge
                                     )
 
                                 }
 
-                            estado.autor.fechaFallecimiento?.let{ fallecimiento ->
+                                estado.autor.fechaFallecimiento?.let{ fallecimiento ->
                                     Text(
-                                        text = "Fallecimiento: ${fallecimiento}",
-                                        style = MaterialTheme.typography.headlineMedium
+                                        text = "Fallecimiento: $fallecimiento",
+                                        style = MaterialTheme.typography.bodyLarge
                                     )
                                 }
                             }
@@ -114,38 +122,34 @@ fun PantallaAutor(
                                     style = MaterialTheme.typography.headlineMedium
                                 )
                                 Spacer(modifier = Modifier.height(4.dp))
-                                LazyColumn {
-                                    estado.autor.obras.forEach { titulo ->
-                                        item {
-                                            Text(
-                                                text = titulo,
-                                                style = MaterialTheme.typography.bodyMedium
-                                            )
-                                        }
-                                    }
-                                }
+                            }
+                            items(estado.autor.obras) { titulo ->
+                                Text(
+                                    text = titulo,
+                                    style = MaterialTheme.typography.bodyMedium
+                                )
                             }
                         }
                     }
                 }
-                is AutorUiState.NoEncontrado ->{
-                    Column(
-                        modifier = Modifier.fillMaxSize().padding(32.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.Center
-                    ) {
-                        Icon(
-                            Icons.Default.SearchOff,
-                            contentDescription = null,
-                            modifier = Modifier.size(64.dp),
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                        Spacer(modifier = Modifier.height(16.dp))
-                        error?.let { Text(it) }
-                        Spacer(modifier = Modifier.height(16.dp))
-                        Button(onClick = onVolver) { Text("Volver al libro") }
-                    }
-                }
+//                is AutorUiState.NoEncontrado ->{
+//                    Column(
+//                        modifier = Modifier.fillMaxSize().padding(32.dp),
+//                        horizontalAlignment = Alignment.CenterHorizontally,
+//                        verticalArrangement = Arrangement.Center
+//                    ) {
+//                        Icon(
+//                            Icons.Default.SearchOff,
+//                            contentDescription = null,
+//                            modifier = Modifier.size(64.dp),
+//                            tint = MaterialTheme.colorScheme.onSurfaceVariant
+//                        )
+//                        Spacer(modifier = Modifier.height(16.dp))
+//                        error?.let { Text(it) }
+//                        Spacer(modifier = Modifier.height(16.dp))
+//                        Button(onClick = onVolver) { Text("Volver al libro") }
+//                    }
+//                }
             }
         }
 

@@ -30,8 +30,8 @@ class AutorViewModel(
 
     val uiState: StateFlow<AutorUiState> = repository.observarAutor(autorId)
         .map { autor ->
-            if(autor == null){
-                AutorUiState.NoEncontrado
+            if(autor == null){//Mientras se está buscando el autor, se muestra el estado de carga
+                AutorUiState.Cargando
             } else {
                 AutorUiState.Exito(autor)
             }
@@ -45,6 +45,7 @@ class AutorViewModel(
     }
 
     fun cargarAutor() {
+
         viewModelScope.launch {
             repository.obtenerAutor(autorId)
                 .onFailure { error -> //on failure lleva dentro el error que ha ocurrido (throwable)

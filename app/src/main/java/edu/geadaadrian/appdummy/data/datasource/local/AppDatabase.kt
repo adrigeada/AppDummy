@@ -31,7 +31,7 @@ abstract class AppDatabase : RoomDatabase() {
                     AppDatabase::class.java,
                     "appdummy_database"
                 )
-                    .addMigrations(MIGRATION_3_4)  // agregar migraciones aquí
+                    .addMigrations(MIGRATION_2_3, MIGRATION_3_4)  // agregar migraciones aquí
                     .build()
                     .also { INSTANCE = it }
             }

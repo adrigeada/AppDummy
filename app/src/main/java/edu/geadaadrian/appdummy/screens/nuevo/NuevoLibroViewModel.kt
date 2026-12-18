@@ -115,7 +115,8 @@ class NuevoLibroViewModel(
                 idOpenLibrary = libro.id,
                 sugerencias = emptyList(),      // se ocultan las sugerencias
                 buscando = false,
-                mensaje = null
+                mensaje = null,
+                idAutor = libro.idAutor
             )
         }
         // Evita que el debounce vuelva a buscar con el título recién rellenado
@@ -138,7 +139,9 @@ class NuevoLibroViewModel(
                 autor = estado.autor.trim(),
                 year = estado.year.toIntOrNull(),
                 isbn = estado.isbn,
-                cover = estado.cover
+                cover = estado.cover,
+                idAutor = estado.idAutor
+
             )
             repository.guardarLibro(libro)
             _uiState.update { it.copy(guardado = true) }

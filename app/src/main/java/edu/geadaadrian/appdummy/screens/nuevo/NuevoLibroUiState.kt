@@ -13,6 +13,8 @@ data class NuevoLibroUiState(
     // id de Open Library del libro seleccionado; null si el alta es manual
     val idOpenLibrary: String? = null,
 
+    val idAutor: String? = null,
+
     // Resultados de la búsqueda por título
     val sugerencias: List<Libro> = emptyList(),
 
