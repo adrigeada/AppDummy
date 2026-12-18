@@ -62,16 +62,14 @@ class LibrosRepository(
     fun observarAutor(id: String): Flow<Autor?> =
         localDataSource.observarAutor(id)
 
-    // Descarga ficha y obras EN PARALELO y guarda el resultado en Room.
-    suspend fun refrescarAutor(id: String, forzar: Boolean = false): Result<Unit> {
-        val guardado = localDataSource.obtenerAutor(id)
-        val vigente = guardado != null &&
-                System.currentTimeMillis() - guardado.actualizadoEn < PERIODO_VALIDEZ.inWholeMilliseconds
-        if (vigente && !forzar) return Result.success(Unit)
+    // Descarga ficha y obras en paralelo o las obtiene de Room si ya existen.
+    suspend fun obtenerAutor(id: String): Result<Unit> {
+        // Ya hay ficha en Room, no se vuelve a llamar a la API
+        if (localDataSource.obtenerAutor(id) != null) return Result.success(Unit)
 
         val resultado = ejecutarPeticion {
-            // Las dos peticiones arrancan a la vez. Si una falla, coroutineScope
-            // cancela la otra y relanza la excepción, que captura ejecutarPeticion.
+            // Las dos peticiones arrancan a la vez. Si una falla, coroutineScope cancela la otra y relanza la excepción, que captura ejecutarPeticion.
+            //resultado guarda el autor dentro de un Result, se procesa con el fold para guardar en Room o devolver error
             coroutineScope {
                 val ficha = async { remoteDataSource.obtenerAutor(id) }
                 val obras = async { remoteDataSource.obtenerObrasDeAutor(id) }
@@ -79,7 +77,6 @@ class LibrosRepository(
             }
         }
 
-        // fold es inline: se puede llamar a funciones suspend dentro
         return resultado.fold(
             onSuccess = { autor ->
                 if (autor == null) {
@@ -91,6 +88,7 @@ class LibrosRepository(
             },
             onFailure = { Result.failure(it) }
         )
+
     }
 
 
