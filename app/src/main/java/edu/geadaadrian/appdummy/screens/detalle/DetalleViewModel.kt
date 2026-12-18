@@ -13,9 +13,6 @@ import edu.geadaadrian.appdummy.AppDummyApplication
 import edu.geadaadrian.appdummy.data.repository.LibrosRepository
 import edu.geadaadrian.appdummy.navegacion.Detalle
 import edu.geadaadrian.appdummy.utils.AlmacenPortadas
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import android.net.Uri
 import kotlinx.coroutines.flow.SharingStarted

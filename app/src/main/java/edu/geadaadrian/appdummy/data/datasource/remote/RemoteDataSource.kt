@@ -31,10 +31,10 @@ class RemoteDataSource(private val apiService: OpenLibraryApiService) {
 
     //RETO
 
-    suspend fun obtenerAutor(id: String): Autor? =
+    suspend fun obtenerAutor(id: String?): Autor? =
         apiService.buscarAutor(authorKey = id).toAutor()
 
-    suspend fun obtenerObrasDeAutor(id: String): List<String> =
+    suspend fun obtenerObrasDeAutor(id: String?): List<String> =
         apiService.buscarObrasDeAutor(authorKey = id).toTitulos()
 
 }

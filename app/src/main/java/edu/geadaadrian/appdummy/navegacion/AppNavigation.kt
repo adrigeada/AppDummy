@@ -116,7 +116,7 @@ fun AppNavigation(navController: NavHostController = rememberNavController()) {
             }
 
             composable<Autor> {
-                //PantallaAutor(onVolver = { navController.navigateUp() })
+                PantallaAutor(onVolver = { navController.navigateUp() })
             }
         }
     }

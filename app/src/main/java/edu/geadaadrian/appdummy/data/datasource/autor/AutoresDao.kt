@@ -12,9 +12,9 @@ interface AutoresDao {
     suspend fun guardar(autor: Autor)
 
     @Query("SELECT * FROM autores WHERE id = :key")
-    fun observar(key: String): Flow<Autor?>
+    fun observar(key: String?): Flow<Autor?>
 
     @Query("SELECT * FROM autores WHERE id = :key")
-    suspend fun obtener(key: String): Autor?
+    suspend fun obtener(key: String?): Autor?
 
 }

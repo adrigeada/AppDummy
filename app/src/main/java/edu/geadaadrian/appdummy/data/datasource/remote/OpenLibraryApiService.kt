@@ -30,12 +30,12 @@ interface OpenLibraryApiService {
 
     @GET("authors/{authorKey}.json")
     suspend fun buscarAutor(
-        @Path("authorKey") authorKey: String,
+        @Path("authorKey") authorKey: String?,
     ): AutorDto
 
     @GET("authors/{authorKey}/works.json")
     suspend fun buscarObrasDeAutor(
-        @Path("authorKey") authorKey: String,
+        @Path("authorKey") authorKey: String?,
         @Query("limit") limite: Int = 20
     ): ObrasAutorResponseDto
 }

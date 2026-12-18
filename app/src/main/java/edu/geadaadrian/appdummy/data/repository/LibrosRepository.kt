@@ -59,11 +59,11 @@ class LibrosRepository(
         ejecutarPeticion { remoteDataSource.buscarPorIsbn(isbn) }
 
     //Reto final: obtener autor completo offline first
-    fun observarAutor(id: String): Flow<Autor?> =
+    fun observarAutor(id: String?): Flow<Autor?> =
         localDataSource.observarAutor(id)
 
     // Descarga ficha y obras en paralelo o las obtiene de Room si ya existen.
-    suspend fun obtenerAutor(id: String): Result<Unit> {
+    suspend fun obtenerAutor(id: String?): Result<Unit> {
         // Ya hay ficha en Room, no se vuelve a llamar a la API
         if (localDataSource.obtenerAutor(id) != null) return Result.success(Unit)
 
