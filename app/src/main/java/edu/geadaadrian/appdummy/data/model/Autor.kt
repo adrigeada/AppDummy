@@ -25,8 +25,6 @@ data class Autor(
     val foto: String? = null,
 
     @ColumnInfo(name = "obras")
-    val obras: List<String> = emptyList(),
+    val obras: List<String> = emptyList()
 
-    @ColumnInfo(name = "actualizado_en")
-    val actualizadoEn: Long = 0L
 )

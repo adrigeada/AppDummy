@@ -47,7 +47,7 @@ class LibrosRepository(
     // ─── Escritura local ─────────────
     suspend fun toggleFavorito(id: String) = localDataSource.toggleFavorito(id)
     suspend fun toggleLeido(id: String) = localDataSource.toggleLeido(id)
-    suspend fun obtenerAutores(): List<String>? = localDataSource.obtenerAutores()
+    suspend fun obtenerAutores(): List<String>? = localDataSource.obtenerNombresAutores()
     suspend fun obtenerPorId(id: String): Libro? = localDataSource.obtenerPorId(id)
     suspend fun guardarLibro(libro: Libro) = localDataSource.guardar(libro)
 

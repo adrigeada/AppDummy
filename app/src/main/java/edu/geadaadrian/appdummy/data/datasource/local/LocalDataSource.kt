@@ -21,7 +21,7 @@ class LocalDataSource(private val dao: LibrosDao, private val autorDao: AutoresD
     suspend fun toggleFavorito(id: String) = dao.toggleFavorito(id)
     suspend fun toggleLeido(id: String) = dao.toggleLeido(id)
     suspend fun insertarIgnorando(libros: List<Libro>) = dao.insertarIgnorando(libros)
-    suspend fun obtenerAutores(): List<String>? = dao.obtenerAutores()
+    suspend fun obtenerNombresAutores(): List<String>? = dao.obtenerAutores()
     suspend fun obtenerPorId(id: String): Libro? = dao.obtenerPorId(id)
 
     suspend fun guardar(libro: Libro) = dao.upsert(libro)

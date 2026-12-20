@@ -14,8 +14,7 @@ fun AutorDto.toAutor(): Autor? {
         fechaNacimiento = birthDate?.takeIf { it.isNotBlank() },
         fechaFallecimiento = deathDate?.takeIf { it.isNotBlank() },
         biografia = extraerTextoBio(bio),
-        foto =  OpenLibrary.urlFotoAutor(cogerPrimeraFotoValida(photos)),
-        actualizadoEn = System.currentTimeMillis()
+        foto =  OpenLibrary.urlFotoAutor(cogerPrimeraFotoValida(photos))
     )
 }
 
