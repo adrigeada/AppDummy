@@ -58,38 +58,7 @@ class LibrosRepository(
     suspend fun buscarEnApiPorIsbn(isbn: String): Result<Libro?> =
         ejecutarPeticion { remoteDataSource.buscarPorIsbn(isbn) }
 
-    //Reto final: obtener autor completo offline first
-    fun observarAutor(id: String?): Flow<Autor?> =
-        localDataSource.observarAutor(id)
 
-    // Descarga ficha y obras en paralelo o las obtiene de Room si ya existen.
-    suspend fun obtenerAutor(id: String?): Result<Unit> {
-        // Ya hay ficha en Room, no se vuelve a llamar a la API
-        if (localDataSource.obtenerAutor(id) != null) return Result.success(Unit)
-
-        val resultado = ejecutarPeticion {
-            // Las dos peticiones arrancan a la vez. Si una falla, coroutineScope cancela la otra y relanza la excepción, que captura ejecutarPeticion.
-            //resultado guarda el autor dentro de un Result, se procesa con el fold para guardar en Room o devolver error
-            coroutineScope {
-                val ficha = async { remoteDataSource.obtenerAutor(id) }
-                val obras = async { remoteDataSource.obtenerObrasDeAutor(id) }
-                ficha.await()?.copy(obras = obras.await())
-            }
-        }
-
-        return resultado.fold(
-            onSuccess = { autor ->
-                if (autor == null) {
-                    Result.failure(Exception("Open Library no tiene datos de este autor."))
-                } else {
-                    localDataSource.guardarAutor(autor)   // Room es la fuente de verdad
-                    Result.success(Unit)
-                }
-            },
-            onFailure = { Result.failure(it) }
-        )
-
-    }
 
 
     // ─────────────── Sincronización offline-first (T6) ──────────────────────────────────
@@ -174,6 +143,42 @@ class LibrosRepository(
      */
     suspend fun guardarPortadaLocal(libroId: String, ruta: String?) {
         localDataSource.actualizarPortadaLocal(libroId, ruta)
+    }
+
+
+    //Reto final: obtener autor completo offline first
+    fun observarAutor(id: String): Flow<Autor?> =
+        localDataSource.observarAutor(id)
+
+    // Descarga ficha y obras en paralelo o las obtiene de Room si ya existen.
+    suspend fun obtenerOBuscarAutor(id: String): Result<Unit> {
+        // Ya hay ficha en Room, no se vuelve a llamar a la API
+        if (localDataSource.obtenerAutor(id) != null) return Result.success(Unit)
+
+        val resultado = ejecutarPeticion {
+            // Las dos peticiones arrancan a la vez. Si una falla, coroutineScope cancela la otra y relanza la excepción, que captura ejecutarPeticion.
+            //resultado guarda el autor dentro de un Result, se procesa con el fold para guardar en Room o devolver error
+            coroutineScope {
+                val ficha = async { remoteDataSource.obtenerAutor(id) }
+                val obras = async { remoteDataSource.obtenerObrasDeAutor(id) }
+                ficha.await()?.copy(obras = obras.await())
+            }
+        }
+
+        //Si ejecutar peticion ha salido bien, resultado lleva dentro un autor (o null si la api no tiene datos)
+        //Si ha salido mal, resultado lleva dentro una excepción que se procesa en el onFailure del fold
+        return resultado.fold(
+            onSuccess = { autor ->
+                if (autor == null) {
+                    Result.failure(Exception("Open Library no tiene datos de este autor."))
+                } else {
+                    localDataSource.guardarAutor(autor)   // Room es la fuente de verdad
+                    Result.success(Unit)
+                }
+            },
+            onFailure = { Result.failure(it) }
+        )
+
     }
 
 

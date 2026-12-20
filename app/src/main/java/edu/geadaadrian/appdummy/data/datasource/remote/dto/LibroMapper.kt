@@ -27,7 +27,7 @@ fun LibroDto.toLibro(isbnBuscado: String? = null): Libro? {
 
         cover = OpenLibrary.urlCaratulaPorId(coverId)
             ?: OpenLibrary.urlCaratulaPorIsbn(isbn13),
-        idAutor = authorKey?.firstOrNull()?.substringAfterLast('/')
+        idAutor = authorKey?.firstOrNull()
     )
 }
 

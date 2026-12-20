@@ -23,7 +23,5 @@ object OpenLibrary {
             ?.let { "${COVERS_URL}isbn/$it-$tamanyo.jpg?default=false" }
 
     fun urlFotoAutor(fotoId: Int?, tamanyo: String = "L"): String? =
-        fotoId?.takeIf { it >= 0 } //Puede devolver -1 si no hay foto
-            ?.let { "${AUTHOR_PHOTOS_URL}id/$it-$tamanyo.jpg?default=false" }
-
+        fotoId?.let { "${AUTHOR_PHOTOS_URL}id/$it-$tamanyo.jpg?default=false" }
 }

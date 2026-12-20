@@ -56,10 +56,10 @@ class LocalDataSource(private val dao: LibrosDao, private val autorDao: AutoresD
     suspend fun guardarAutor(autor: Autor) =
         autorDao.guardar(autor)
 
-    suspend fun obtenerAutor(key: String?): Autor? =
+    suspend fun obtenerAutor(key: String): Autor? =
         autorDao.obtener(key)
 
-    fun observarAutor(key: String?): Flow<Autor?> =
+    fun observarAutor(key: String): Flow<Autor?> =
         autorDao.observar(key)
 
 }

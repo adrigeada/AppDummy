@@ -41,7 +41,6 @@ fun PantallaAutor(
     viewModel: AutorViewModel = viewModel(factory = AutorViewModel.Factory)
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-    val error by viewModel.error.collectAsStateWithLifecycle()
 
     Scaffold(
         modifier = modifier,
@@ -132,24 +131,28 @@ fun PantallaAutor(
                         }
                     }
                 }
-//                is AutorUiState.NoEncontrado ->{
-//                    Column(
-//                        modifier = Modifier.fillMaxSize().padding(32.dp),
-//                        horizontalAlignment = Alignment.CenterHorizontally,
-//                        verticalArrangement = Arrangement.Center
-//                    ) {
-//                        Icon(
-//                            Icons.Default.SearchOff,
-//                            contentDescription = null,
-//                            modifier = Modifier.size(64.dp),
-//                            tint = MaterialTheme.colorScheme.onSurfaceVariant
-//                        )
-//                        Spacer(modifier = Modifier.height(16.dp))
-//                        error?.let { Text(it) }
-//                        Spacer(modifier = Modifier.height(16.dp))
-//                        Button(onClick = onVolver) { Text("Volver al libro") }
-//                    }
-//                }
+                is AutorUiState.Error ->{
+                    Column(
+                        modifier = Modifier.fillMaxSize().padding(32.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.Center
+                    ) {
+                        Icon(
+                            Icons.Default.SearchOff,
+                            contentDescription = null,
+                            modifier = Modifier.size(64.dp),
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        Spacer(modifier = Modifier.height(16.dp))
+                        Text(
+                            text = estado.mensaje,
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = MaterialTheme.colorScheme.error
+                        )
+                        Spacer(modifier = Modifier.height(16.dp))
+                        Button(onClick = onVolver) { Text("Volver al libro") }
+                    }
+                }
             }
         }
 
